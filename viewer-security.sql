@@ -1,0 +1,14 @@
+begin;
+drop policy if exists household_read on public.budget_state;
+create policy household_read on public.budget_state for select to authenticated using (exists (select 1 from public.budget_members m where m.user_id=auth.uid() and m.household_id=budget_state.household_id and m.role='admin'));
+create table if not exists public.budget_viewer (household_id uuid primary key references public.budget_state(household_id) on delete cascade, payload jsonb not null);
+alter table public.budget_viewer enable row level security;
+revoke all on public.budget_viewer from public, anon, authenticated;
+grant select, insert, update on public.budget_viewer to authenticated;
+drop policy if exists viewer_read on public.budget_viewer;
+create policy viewer_read on public.budget_viewer for select to authenticated using (exists(select 1 from public.budget_members m where m.user_id=auth.uid() and m.household_id=budget_viewer.household_id));
+drop policy if exists viewer_insert on public.budget_viewer;
+create policy viewer_insert on public.budget_viewer for insert to authenticated with check (exists(select 1 from public.budget_members m where m.user_id=auth.uid() and m.household_id=budget_viewer.household_id and m.role='admin'));
+drop policy if exists viewer_update on public.budget_viewer;
+create policy viewer_update on public.budget_viewer for update to authenticated using (exists(select 1 from public.budget_members m where m.user_id=auth.uid() and m.household_id=budget_viewer.household_id and m.role='admin')) with check (exists(select 1 from public.budget_members m where m.user_id=auth.uid() and m.household_id=budget_viewer.household_id and m.role='admin'));
+commit;
