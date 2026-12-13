@@ -1,0 +1,17 @@
+{
+  "name": "BudgetMaster2000",
+  "short_name": "BudgetMaster",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f4",
+  "theme_color": "#143d35",
+  "icons": [
+    {
+      "src": "./budgetmaster-icon.jpg",
+      "sizes": "180x180",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
